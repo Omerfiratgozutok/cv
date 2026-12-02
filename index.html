@@ -239,7 +239,7 @@ const IKON = [
 ];
 const SITE = window.SITE = { dil: "tr" };
 try { const q = new URLSearchParams(location.search).get("lang") || localStorage.getItem("cv-lang");
-  SITE.dil = q === "en" || q === "tr" ? q : ((navigator.language || "tr").toLowerCase().startsWith("tr") ? "tr" : "en"); } catch (e) {}
+  SITE.dil = q === "en" || q === "tr" ? q : "tr"; } catch (e) {} // varsayılan her zaman Türkçe; EN düğmeyle ya da ?lang=en ile
 
 // Menü ve ray bağlantıları: bölümün üst boşluğu (parçacık sahnesi için) yüzünden başlık ekranın ortasına düşmesin;
 // başlığı sabit çubuğun hemen altına getir.
