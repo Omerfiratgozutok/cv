@@ -59,6 +59,11 @@ section{min-height:100vh;min-height:100svh;padding:22vh var(--gutter) 14vh;displ
 section > .txt{grid-column:1;max-width:var(--col)}
 section > .cap{grid-column:2;align-self:end;position:sticky;bottom:7vh;justify-self:end;max-width:40ch;font:400 14px/1.5 var(--sans);color:var(--ink-2);text-align:right;background:var(--scrim);padding:6px 10px}
 section > .cap b{color:var(--accent);font-weight:500}
+/* masaüstü: bölüm açıklamaları kaydırmayla görselin üstünden geçmesin; tek sabit alan, görselin altındaki boş bantta */
+section > .cap{display:none}
+#altyazi{position:fixed;right:var(--gutter);bottom:6vh;z-index:3;max-width:40ch;font:400 14px/1.5 var(--sans);color:var(--ink-2);text-align:right;background:var(--scrim);padding:6px 10px;opacity:0;transition:opacity .35s;pointer-events:none}
+#altyazi.on{opacity:1}
+#altyazi b{color:var(--accent);font-weight:500}
 h2{font:900 clamp(46px,6vw,96px)/.9 var(--display);text-transform:uppercase;margin-bottom:26px;text-wrap:balance}
 h3{font:700 clamp(26px,2.4vw,34px)/1.05 var(--display);text-transform:uppercase;letter-spacing:.01em;margin-bottom:14px}
 .lead{font-size:19px;line-height:1.55;color:var(--ink-2)}
@@ -177,7 +182,8 @@ figure figcaption{font-size:13px;color:var(--ink-2);margin-top:8px}
   :root{--col:100%}
   section{grid-template-columns:1fr;padding:50vh 16px 8vh;min-height:auto}
   section > .txt{background:var(--scrim);padding:22px 18px}
-  section > .cap{grid-column:1;grid-row:1;position:static;text-align:left;justify-self:start;margin-bottom:12px;background:var(--scrim);padding:6px 8px}
+  #altyazi{display:none}
+  section > .cap{display:block;grid-column:1;grid-row:1;position:static;text-align:left;justify-self:start;margin-bottom:12px;background:var(--scrim);padding:6px 8px}
   section.tam{padding:12vh 12px 8vh}
   section.tam > .txt{background:none;padding:0}
   section.tam > .txt.zemin{background:rgba(12,13,12,.94);padding:22px 16px}
@@ -215,6 +221,7 @@ figure figcaption{font-size:13px;color:var(--ink-2);margin-top:8px}
 </header>
 <nav class="rail" id="rail" aria-label="İlerleme"></nav>
 <main id="main"></main>
+<p id="altyazi" aria-hidden="true"></p>
 
 <script src="veri/icerik.js"></script>
 <script src="veri/uretken-content.js"></script>
@@ -314,6 +321,11 @@ SITE.render = dil => {
   // Şema kutusu yana kayıyorsa klavyeyle de kaydırılabilsin (odaklanabilir kaydırma alanı).
   SITE.kayAyar = () => { const k = document.getElementById("archKay"); if (!k) return; if (k.scrollWidth > k.clientWidth + 1) { k.tabIndex = 0; k.setAttribute("aria-label", M.semaEtiket); } else { k.removeAttribute("tabindex"); k.removeAttribute("aria-label"); } };
   SITE.kayAyar();
+  { const a = document.getElementById("altyazi"); if (a && a.dataset.i !== undefined) { a.dataset.i = ""; SITE.altyazi(+a.dataset.son || 0); } }
+  // Sabit açıklama: etkin bölümün .cap metni (parçacık motoru bölüm değişince çağırır).
+  SITE.altyazi = i => { const a = document.getElementById("altyazi"), s = document.querySelectorAll("main > section")[i], c = s && s.querySelector(":scope > .cap");
+    const html = c ? c.innerHTML.trim() : ""; if (a.dataset.i === String(i)) return; a.dataset.i = i; a.dataset.son = i;
+    a.classList.remove("on"); clearTimeout(SITE.altT); SITE.altT = setTimeout(() => { a.innerHTML = html; if (html) a.classList.add("on"); }, html && a.innerHTML ? 200 : 0); };
   // Dış bağlantılar (LinkedIn, GitHub, yol haritası…) yeni sekmede açılır; site açık kalır.
   document.querySelectorAll('#main a[href^="http"]').forEach(a => { a.target = "_blank"; a.rel = [...new Set((a.rel + " noopener noreferrer").trim().split(/\s+/))].join(" "); });
 };

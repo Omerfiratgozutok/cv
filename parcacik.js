@@ -31,7 +31,7 @@ const ease = x => 1 - Math.pow(1 - clamp(x), 3);
 function region(full){
   if (phone()) return { x:16, y:H * .1, w:W - 32, h:H * .34 };
   if (full) return { x:W * .04, y:H * .12, w:W * .92, h:H * .5 };
-  return { x:W * .5, y:H * .14, w:W * .44, h:H * .68 };
+  return { x:W * .5, y:H * .14, w:W * .44, h:H * .58 };
 }
 
 function textPts(lines, R){
@@ -313,7 +313,7 @@ function frame(now){
     ctx.globalAlpha = 1;
   }
   const cur = Math.round(f);
-  if (cur !== lastRail){ lastRail = cur; document.querySelectorAll("#rail a").forEach((a, k) => a.setAttribute("aria-current", k === cur)); }
+  if (cur !== lastRail){ lastRail = cur; document.querySelectorAll("#rail a").forEach((a, k) => a.setAttribute("aria-current", k === cur)); if (SITE.altyazi) SITE.altyazi(cur); }
   if (!reduce) requestAnimationFrame(frame);
 }
 const redraw = () => { if (reduce) requestAnimationFrame(frame); };
